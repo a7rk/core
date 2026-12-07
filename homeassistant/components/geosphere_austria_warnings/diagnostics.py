@@ -8,10 +8,11 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_LATITUDE, CONF_LONGITUDE
 from homeassistant.core import HomeAssistant
 
+from .const import CONF_TRACKED_ENTITY
 from .coordinator import GeoSphereConfigEntry
 
-# The coordinates are the user's chosen location, often their home.
-TO_REDACT = {CONF_LATITUDE, CONF_LONGITUDE}
+# The coordinates and tracked entity can identify the user's location.
+TO_REDACT = {CONF_LATITUDE, CONF_LONGITUDE, CONF_TRACKED_ENTITY, "geometry"}
 
 
 async def async_get_config_entry_diagnostics(
@@ -26,6 +27,8 @@ async def async_get_config_entry_diagnostics(
     if entry.state is ConfigEntryState.LOADED:
         coordinator = entry.runtime_data
         diagnostics["last_update_success"] = coordinator.last_update_success
-        diagnostics["location_warnings"] = asdict(coordinator.data.location_warnings)
+        diagnostics["location_warnings"] = async_redact_data(
+            asdict(coordinator.data.location_warnings), TO_REDACT
+        )
 
     return diagnostics

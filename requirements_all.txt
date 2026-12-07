@@ -1845,6 +1845,7 @@ nuheat==1.0.1
 numato-gpio==0.13.0
 
 # homeassistant.components.compensation
+# homeassistant.components.geosphere_austria_warnings
 # homeassistant.components.iqvia
 # homeassistant.components.stream
 # homeassistant.components.trend
@@ -2632,6 +2633,9 @@ pyprobeplus==2.1.0
 # homeassistant.components.profiler
 pyprof2calltree==1.4.5
 
+# homeassistant.components.geosphere_austria_warnings
+pyproj==3.7.2
+
 # homeassistant.components.prosegur
 pyprosegur==0.0.14
 
@@ -3173,6 +3177,9 @@ serialx==1.15.1
 
 # homeassistant.components.sfr_box
 sfrbox-api==0.2.1
+
+# homeassistant.components.geosphere_austria_warnings
+shapely==2.2.0
 
 # homeassistant.components.sharkiq
 sharkiq==1.5.0

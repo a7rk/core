@@ -22,7 +22,16 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN, LOGGER, WARNINGS_URL
+from .const import CONF_TRACKED_ENTITY, DOMAIN, LOGGER, WARNINGS_URL
+from .geo import (
+    OutsideAreaError,
+    PointRelation,
+    PreparedGeometry,
+    classify_point_in_geometry,
+    prepare_geojson_geometry,
+    wgs84_to_epsg31287,
+)
+from .location import tracker_coordinates
 from .warnings import sort_warnings
 
 # Warnings are event driven and updated by GeoSphere Austria as needed.
@@ -58,6 +67,7 @@ class GeoSphereUpdateCoordinator(DataUpdateCoordinator[GeoSphereData]):
         )
         self.client = GeoSphereWarningsClient(async_get_clientsession(hass))
         self._last_modified: datetime | None = None
+        self._geometry: PreparedGeometry | None = None
 
     @cached_property
     def warnings_portal_url(self) -> str:
@@ -73,6 +83,26 @@ class GeoSphereUpdateCoordinator(DataUpdateCoordinator[GeoSphereData]):
     @override
     async def _async_update_data(self) -> GeoSphereData:
         """Fetch warnings, skipping the full fetch when nothing changed."""
+        tracked_entity = self.config_entry.data.get(CONF_TRACKED_ENTITY)
+        moved = False
+        if tracked_entity:
+            try:
+                latitude, longitude = tracker_coordinates(self.hass, tracked_entity)
+                easting, northing = wgs84_to_epsg31287(latitude, longitude)
+            except (OutsideAreaError, TypeError, ValueError) as err:
+                raise UpdateFailed(
+                    translation_domain=DOMAIN,
+                    translation_key="tracked_location_unavailable",
+                ) from err
+            moved = (
+                self._geometry is None
+                or classify_point_in_geometry(easting, northing, self._geometry)
+                is PointRelation.OUTSIDE
+            )
+        else:
+            latitude = self.config_entry.data[CONF_LATITUDE]
+            longitude = self.config_entry.data[CONF_LONGITUDE]
+
         try:
             last_modified = await self.client.get_last_modified()
             if (
@@ -80,14 +110,33 @@ class GeoSphereUpdateCoordinator(DataUpdateCoordinator[GeoSphereData]):
                 or last_modified is None
                 or self._last_modified is None
                 or last_modified != self._last_modified
+                or moved
             ):
-                location_warnings = await self.client.get_warnings_for_coords(
-                    self.config_entry.data[CONF_LATITUDE],
-                    self.config_entry.data[CONF_LONGITUDE],
-                )
+                if tracked_entity:
+                    location_warnings = await self.client.get_warnings_for_coords(
+                        latitude,
+                        longitude,
+                        include_geometry=True,  # type: ignore[call-arg]
+                    )
+                    geometry = location_warnings.geometry  # type: ignore[attr-defined]
+                    self._geometry = None
+                    if isinstance(geometry, dict):
+                        try:
+                            self._geometry = prepare_geojson_geometry(geometry)
+                        except TypeError, ValueError:
+                            LOGGER.debug("Could not prepare municipality geometry")
+                else:
+                    location_warnings = await self.client.get_warnings_for_coords(
+                        latitude, longitude
+                    )
             else:
                 location_warnings = self.data.location_warnings
         except GeoSphereMunicipalityNotFoundError as err:
+            if tracked_entity:
+                raise UpdateFailed(
+                    translation_domain=DOMAIN,
+                    translation_key="municipality_not_found",
+                ) from err
             raise ConfigEntryError(
                 translation_domain=DOMAIN,
                 translation_key="municipality_not_found",

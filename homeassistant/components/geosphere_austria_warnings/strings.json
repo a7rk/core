@@ -6,15 +6,18 @@
     "error": {
       "cannot_connect": "[%key:common::config_flow::error::cannot_connect%]",
       "municipality_not_found": "No Austrian municipality was found at the selected location.",
+      "tracked_entity_unavailable": "The selected person or device tracker has no valid location in Austria.",
       "unknown": "[%key:common::config_flow::error::unknown%]"
     },
     "step": {
       "user": {
         "data": {
-          "location": "[%key:common::config_flow::data::location%]"
+          "location": "[%key:common::config_flow::data::location%]",
+          "tracked_entity": "Person or device tracker"
         },
         "data_description": {
-          "location": "Warnings are provided for the Austrian municipality at this location."
+          "location": "Warnings are provided for the Austrian municipality at this location.",
+          "tracked_entity": "Optionally follow this entity instead of the selected map location."
         },
         "description": "Select the location to monitor for official GeoSphere Austria weather warnings."
       }
@@ -62,6 +65,9 @@
     },
     "municipality_not_found": {
       "message": "No Austrian municipality was found for the configured location"
+    },
+    "tracked_location_unavailable": {
+      "message": "The tracked entity has no valid location in Austria."
     },
     "warnings_unavailable": {
       "message": "Weather warnings are unavailable because the last update failed."

@@ -10,5 +10,10 @@
   "iot_class": "cloud_polling",
   "loggers": ["pygeosphere_warnings"],
   "quality_scale": "silver",
-  "requirements": ["pygeosphere-warnings==0.2.1"]
+  "requirements": [
+    "numpy==2.3.2",
+    "pygeosphere-warnings==0.2.1",
+    "pyproj==3.7.2",
+    "shapely==2.2.0"
+  ]
 }

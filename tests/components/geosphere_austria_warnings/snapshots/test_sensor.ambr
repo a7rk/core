@@ -4,7 +4,7 @@
     'area_id': None,
     'config_entry_id': <ANY>,
     'config_subentry_id': None,
-    'configuration_url': 'https://warnungen.zamg.at/wsapp/de/alle/gesamterzeitraum/0/16.35640,48.24860',
+    'configuration_url': 'https://warnungen.zamg.at/wsapp/de/alle/gesamterzeitraum/0/16.52940,48.12390',
     'connections': set({
     }),
     'disabled_by': None,

@@ -11,8 +11,8 @@ from pytest_homeassistant.common import MockConfigEntry, load_json_object_fixtur
 from homeassistant.components.geosphere_austria_warnings.const import DOMAIN
 from homeassistant.const import CONF_LATITUDE, CONF_LONGITUDE
 
-TEST_LATITUDE = 48.2486
-TEST_LONGITUDE = 16.3564
+TEST_LATITUDE = 48.1239
+TEST_LONGITUDE = 16.5294
 
 
 @pytest.fixture

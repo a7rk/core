@@ -15,6 +15,7 @@ class GeoSphereService(StrEnum):
 
 
 DOMAIN = "geosphere_austria_warnings"
+CONF_TRACKED_ENTITY = "tracked_entity"
 
 LOGGER = logging.getLogger(__package__)
 
